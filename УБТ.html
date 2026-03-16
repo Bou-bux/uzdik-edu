@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>ҮЗДІК.EDU - ҰБТ-ға дайындық және AI Ментор</title>
+    <meta name="description" content="ҰБТ-ға дайындалуға арналған алғашқы интеллектуалды платформа. AI Ментормен есеп шығар және тест тапсыр.">
+    <meta name="keywords" content="ҰБТ, ЕНТ, 2026, онлайн тест, AI Ментор, грант, Үздік еду">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #010409; color: white; margin: 0; overflow-x: hidden; }
+        .glass { background: rgba(13, 17, 23, 0.8); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .btn-gradient { background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #d946ef 100%); transition: 0.4s; }
+        .btn-gradient:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(139, 92, 246, 0.4); }
+        
+        /* AI Ментор Виджеті */
+        #ai-chat { transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); transform: scale(0.8) translateY(100px); opacity: 0; pointer-events: none; }
+        #ai-chat.active { transform: scale(1) translateY(0); opacity: 1; pointer-events: auto; }
+        
+        .ai-avatar {
+            width: 50px; height: 50px;
+            background: url('https://cdn-icons-png.flaticon.com/512/4712/4712035.png') center/cover;
+            border-radius: 50%; border: 2px solid #8b5cf6;
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.6);
+        }
+
+        .selected-sub { border-color: #8b5cf6 !important; background: rgba(139, 92, 246, 0.2) !important; }
+        .subject-card { transition: 0.3s; border: 1px solid rgba(255, 255, 255, 0.05); }
+        .subject-card:hover { border-color: #8b5cf6; background: rgba(139, 92, 246, 0.05); }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <nav class="max-w-7xl mx-auto glass p-6 rounded-[2.5rem] flex justify-between items-center mb-10 sticky top-4 z-50">
+        <div class="text-3xl font-black italic text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-purple-500 to-pink-500 uppercase">ҮЗДІК.EDU</div>
+        <div class="flex items-center gap-4">
+            <span id="user-display-name" class="hidden text-sm font-bold text-purple-400"></span>
+            <div class="px-5 py-2 bg-green-500/10 text-green-400 rounded-full font-bold text-[10px] border border-green-500/20 uppercase">Premium Access ✅</div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto">
+        <section id="auth-screen" class="py-20 text-center">
+            <h1 class="text-6xl md:text-8xl font-black mb-6 italic tracking-tighter uppercase">ГРАНТ <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600">2026</span></h1>
+            <p class="text-slate-400 mb-12 text-xl">ҰБТ-ға дайындыққа арналған Қазақстандағы №1 AI платформа.</p>
+            <div class="glass p-12 rounded-[3.5rem] max-w-md mx-auto shadow-2xl">
+                <input id="user-name" type="text" placeholder="Есіміңіз кім?" class="w-full p-6 rounded-2xl bg-black/50 border border-white/10 outline-none focus:ring-2 ring-purple-600 mb-8 text-white text-center font-bold">
+                <button onclick="startApp()" class="w-full btn-gradient p-6 rounded-2xl font-black uppercase text-white italic">Платформаға кіру</button>
+            </div>
+        </section>
+
+        <section id="dashboard" class="hidden">
+            <div class="grid md:grid-cols-3 gap-8 mb-16">
+                <div onclick="openSetup()" class="md:col-span-2 bg-gradient-to-br from-indigo-600 via-purple-700 to-pink-600 p-12 rounded-[3.5rem] cursor-pointer hover:scale-[1.01] transition shadow-2xl relative overflow-hidden group">
+                    <h2 class="text-4xl font-black italic mb-3">ПРОБНЫЙ ТЕСТ</h2>
+                    <p class="opacity-90">Нағыз ҰБТ форматында өзіңді сынап көр</p>
+                    <span class="absolute right-10 bottom-10 text-7xl group-hover:rotate-12 transition">📝</span>
+                </div>
+                <div class="glass p-12 rounded-[3.5rem] text-center border-l-8 border-pink-500">
+                    <p class="text-slate-500 font-bold uppercase text-[10px] mb-2">Үздік Нәтиже</p>
+                    <div class="text-6xl font-black">0<span class="text-xl text-slate-500">/140</span></div>
+                </div>
+            </div>
+
+            <h2 class="text-2xl font-black italic mb-8 border-b border-white/5 pb-4 uppercase">Барлық Пәндер (20 Дәріс)</h2>
+            <div id="subject-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </section>
+
+        <section id="quiz-screen" class="hidden py-10">
+            <div class="glass p-10 rounded-[3rem] max-w-4xl mx-auto">
+                <div class="flex justify-between items-center mb-8 border-b border-white/10 pb-4">
+                    <h2 id="quiz-title" class="text-2xl font-black italic text-purple-400">ҰБТ ТЕСТ</h2>
+                    <div id="timer" class="px-6 py-2 bg-red-500/20 text-red-400 rounded-full font-bold">120:00</div>
+                </div>
+                <div id="quiz-container" class="space-y-8"></div>
+                <button onclick="finishQuiz()" class="w-full mt-10 btn-gradient p-6 rounded-3xl font-black uppercase italic">Тестті аяқтау</button>
+            </div>
+        </section>
+    </main>
+
+    <div id="modal-setup" class="hidden fixed inset-0 z-[500] bg-black/95 backdrop-blur-xl p-6 flex items-center justify-center">
+        <div class="glass max-w-2xl w-full p-10 rounded-[4rem] border-purple-500/30">
+            <h3 class="text-3xl font-black italic mb-2 uppercase">Комбинация Таңдау</h3>
+            <p class="text-slate-400 mb-8">Екі бейіндік пәнді белгілеңіз</p>
+            <div class="grid grid-cols-2 gap-4 mb-10" id="combo-list"></div>
+            <button id="btn-start-test" onclick="loadAITest()" disabled class="w-full p-6 rounded-3xl font-black uppercase bg-slate-800 text-slate-500 cursor-not-allowed">Бастау</button>
+        </div>
+    </div>
+
+    <div class="fixed bottom-8 right-8 z-[300]">
+        <div id="ai-chat" class="absolute bottom-24 right-0 w-[350px] md:w-[450px] h-[600px] glass rounded-[3rem] shadow-2xl flex flex-col overflow-hidden">
+            <div class="p-8 bg-gradient-to-br from-indigo-900/40 to-purple-900/40 flex items-center gap-4">
+                <div class="ai-avatar animate-pulse"></div>
+                <div><h3 class="font-black italic text-white uppercase text-lg">Mentor AI</h3><p class="text-[10px] text-green-400 font-bold uppercase">Online</p></div>
+            </div>
+            <div id="chat-box" class="flex-1 p-8 overflow-y-auto space-y-4 bg-black/20">
+                <div class="bg-white/5 p-4 rounded-2xl text-sm">Сәлем! Мен Mentor AI-мын. ҰБТ сұрақтарына көмектесемін!</div>
+            </div>
+            <div class="p-6 border-t border-white/10 flex gap-2">
+                <input id="ai-msg" type="text" placeholder="Сұрақ жазыңыз..." class="flex-1 bg-white/5 p-4 rounded-xl outline-none text-sm text-white border border-white/10">
+                <button onclick="askMentor()" class="btn-gradient px-6 rounded-xl font-bold">-></button>
+            </div>
+        </div>
+        <button onclick="toggleChat()" class="w-20 h-20 btn-gradient rounded-full shadow-2xl flex items-center justify-center border-4 border-white/10">
+            <img src="https://cdn-icons-png.flaticon.com/512/4712/4712035.png" class="w-12 h-12" alt="AI">
+        </button>
+    </div>
+
+    <script>
+        const GROQ_KEY = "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";
+        let userCombo = [];
+        let quizStore = [];
+        let userAnswers = [];
+
+        const subjects = [
+            { id: 1, name: "Қазақстан тарихы", icon: "🏛️", color: "from-amber-500" },
+            { id: 2, name: "Математика", icon: "📐", color: "from-blue-500" },
+            { id: 3, name: "Оқу сауаттылығы", icon: "📖", color: "from-emerald-500" },
+            { id: 4, name: "Мат. сауаттылық", icon: "📊", color: "from-indigo-500" },
+            { id: 5, name: "Дүниежүзі тарихы", icon: "🌍", color: "from-orange-500" },
+            { id: 6, name: "Физика", icon: "⚡", color: "from-cyan-500" },
+            { id: 7, name: "Химия", icon: "🧪", color: "from-red-500" },
+            { id: 8, name: "Биология", icon: "🧬", color: "from-pink-500" },
+            { id: 9, name: "География", icon: "🗺️", color: "from-green-500" },
+            { id: 10, name: "Ағылшын тілі", icon: "🇬🇧", color: "from-blue-700" },
+            { id: 11, name: "Құқық негіздері", icon: "⚖️", color: "from-slate-500" },
+            { id: 12, name: "Информатика", icon: "💻", color: "from-purple-500" }
+        ];
+
+        function startApp() {
+            const name = document.getElementById('user-name').value;
+            if(!name) return alert("Атыңызды жазыңыз!");
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+            document.getElementById('user-display-name').innerText = `Сәлем, ${name}!`;
+            document.getElementById('user-display-name').classList.remove('hidden');
+            
+            const grid = document.getElementById('subject-grid');
+            grid.innerHTML = subjects.map(s => `
+                <div class="subject-card glass p-8 rounded-[2.5rem] group cursor-pointer">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${s.color} to-black flex items-center justify-center text-3xl mb-6 shadow-lg group-hover:scale-110 transition-all">${s.icon}</div>
+                    <h4 class="text-xl font-bold italic mb-2">${s.name}</h4>
+                    <p class="text-slate-500 text-[10px] font-black uppercase">20 Тегін Сабақ</p>
+                </div>
+            `).join('');
+        }
+
+        function openSetup() {
+            document.getElementById('modal-setup').classList.remove('hidden');
+            const list = document.getElementById('combo-list');
+            const electives = subjects.filter(s => ![1,2,3,4].includes(s.id));
+            list.innerHTML = electives.map(s => `
+                <div onclick="pickSub(this, '${s.name}')" class="p-5 glass rounded-2xl border border-white/5 cursor-pointer font-bold flex items-center gap-3 hover:border-purple-500 transition-all">
+                    <span class="text-2xl">${s.icon}</span><span class="text-[10px] uppercase">${s.name}</span>
+                </div>
+            `).join('');
+        }
+
+        function pickSub(el, name) {
+            if(userCombo.includes(name)) {
+                userCombo = userCombo.filter(i => i !== name);
+                el.classList.remove('selected-sub');
+            } else if(userCombo.length < 2) {
+                userCombo.push(name);
+                el.classList.add('selected-sub');
+            }
+            const btn = document.getElementById('btn-start-test');
+            btn.disabled = userCombo.length !== 2;
+            btn.className = btn.disabled ? "w-full p-6 rounded-3xl font-black bg-slate-800 text-slate-500" : "w-full p-6 rounded-3xl font-black btn-gradient text-white scale-105";
+        }
+
+        async function loadAITest() {
+            document.getElementById('modal-setup').classList.add('hidden');
+            document.getElementById('dashboard').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = `<div class="text-center py-20"><div class="animate-spin text-4xl mb-4">⌛</div><p class="text-purple-400 font-bold uppercase tracking-widest">AI Сұрақтарды құрастыруда...</p></div>`;
+
+            try {
+                const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                    method: "POST",
+                    headers: { "Authorization": `Bearer ${GROQ_KEY}`, "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        model: "llama-3.3-70b-versatile",
+                        messages: [{ role: "system", content: `ҰБТ сарапшысысың. Мына пәндерден 5 шынайы сұрақ жаса: ${userCombo.join(', ')}. ТЕК JSON: [{"p":"Пән", "q":"Сұрақ", "o":["A","B","C","D"], "a":0}]` }]
+                    })
+                });
+                const data = await res.json();
+                quizStore = JSON.parse(data.choices[0].message.content.match(/\[.*\]/s)[0]);
+                renderQuiz();
+                startTimer(120);
+            } catch (e) { alert("Қате! Интернетті тексер."); location.reload(); }
+        }
+
+        function renderQuiz() {
+            document.getElementById('quiz-container').innerHTML = quizStore.map((q, idx) => `
+                <div class="p-8 border border-white/5 rounded-[2rem] bg-white/5">
+                    <p class="text-[10px] text-purple-500 font-black mb-4 uppercase">${q.p}</p>
+                    <p class="text-lg font-bold mb-6">${idx+1}. ${q.q}</p>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        ${q.o.map((opt, oIdx) => `<button onclick="ans(${idx}, ${oIdx})" id="q${idx}o${oIdx}" class="text-left p-4 rounded-xl border border-white/10 hover:border-purple-500 bg-black/20 text-sm transition-all">${opt}</button>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function ans(q, o) {
+            userAnswers[q] = o;
+            for(let i=0; i<4; i++) document.getElementById(`q${q}o${i}`).style.borderColor = 'rgba(255,255,255,0.1)';
+            document.getElementById(`q${q}o${o}`).style.borderColor = '#8b5cf6';
+        }
+
+        function finishQuiz() {
+            let score = 0;
+            quizStore.forEach((q, i) => { if(userAnswers[i] === q.a) score++; });
+            alert(`Тест бітті! Нәтиже: ${score} / ${quizStore.length}`);
+            location.reload();
+        }
+
+        function startTimer(min) {
+            let s = min * 60;
+            setInterval(() => {
+                s--;
+                let m = Math.floor(s/60);
+                let rs = s%60;
+                document.getElementById('timer').innerText = `${m}:${rs<10?'0':''}${rs}`;
+            }, 1000);
+        }
+
+        async function askMentor() {
+            const input = document.getElementById('ai-msg');
+            const box = document.getElementById('chat-box');
+            if(!input.value) return;
+            box.innerHTML += `<div class="self-end bg-purple-600 p-4 rounded-2xl text-sm ml-auto max-w-[80%]">${input.value}</div>`;
+            const val = input.value; input.value = "";
+            const loader = document.createElement('div'); loader.innerText = "Mentor AI ойлануда..."; loader.className="text-[9px] text-purple-400 font-bold uppercase";
+            box.appendChild(loader);
+            box.scrollTop = box.scrollHeight;
+
+            try {
+                const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                    method: "POST",
+                    headers: { "Authorization": `Bearer ${GROQ_KEY}`, "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        model: "llama-3.3-70b-versatile",
+                        messages: [{ role: "system", content: "Сен ҰБТ Менторысың. Қазақша жауап бер." }, { role: "user", content: val }]
+                    })
+                });
+                const data = await res.json();
+                loader.remove();
+                box.innerHTML += `<div class="bg-white/10 p-4 rounded-2xl text-sm border border-purple-500/20"><p class="text-[9px] text-purple-400 font-bold mb-1">Mentor AI</p>${data.choices[0].message.content}</div>`;
+            } catch(e) { loader.innerText = "Қате!"; }
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function toggleChat() { document.getElementById('ai-chat').classList.toggle('active'); }
+        function closeExamSetup() { document.getElementById('modal-setup').classList.add('hidden'); userCombo = []; }
+    </script>
+</body>
+</html>
